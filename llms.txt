@@ -1,0 +1,35 @@
+# GEVA TE20
+
+> The TE20 is a wall-mounted fan-coil room thermostat for hotel rooms, made by GEVA Elettronica (Italy). It is built on an ATmega328PB (AVR 8-bit, 32 KB flash, F_CPU 8 MHz), shows the temperature on a 16x8 LED matrix (two ISSI IS31FL3730), measures temperature and humidity with a Sensirion SHT4x and ambient light on the ADC, has three capacitive touch keys (up, down, fan) and drives a valve and a three-speed fan. It regulates stand-alone and is a Modbus RTU slave on an RS485 half-duplex bus. This repository is the complete open firmware: it builds with MPLAB XC8 under MPLAB X or the MPLAB extensions for VS Code, and is loaded onto the thermostat over the RS485 bus with a resident bootloader — no programmer needed.
+
+The supervisor sets three room modes over Modbus — CheckOut, CheckIn and Occupied — each with its own setpoint and maximum fan speed. In CheckOut and CheckIn the keys are disabled and the fan runs automatically up to the set maximum; in Occupied (the power-up default) the guest moves the setpoint within a set range and picks AUTO or a fan speed up to the maximum. All settings are stored in EEPROM without blocking the bus; the mode is not stored. The bus reads temperature, humidity, light, window contact, fan speed, valve and status.
+
+## Documentation
+- [README](README.md): product overview, the two firmwares, toolchain, how to customise and build, how to load the firmware, and a summary of the hardware layer.
+- [AGENTS.md](AGENTS.md): programming guide for LLMs and AI coding agents — the hardware layer, the timer1ms_callback Modbus tick hook, the non-blocking EEPROM and sensor reads, the main loop, interrupts, the RS485 TxEn path, the build and the mistakes that bite on this board.
+- [CLAUDE.md](CLAUDE.md): short orientation for Claude Code, pointing at AGENTS.md.
+- [docs/modbus-register-map.md](docs/modbus-register-map.md): the complete Modbus RTU register map — measurements, status, room mode, guest choices, settings with defaults and ranges, examples.
+- [docs/thermostat.md](docs/thermostat.md): how the thermostat regulates — setpoint, hysteresis, automatic fan speed, room modes, keys, display, window contact, sensor fault.
+- [docs/configuration.md](docs/configuration.md): EEPROM map, setting the Modbus address and baud rate from the keys, and where to change the firmware for common customisations.
+- [docs/firmware-upload.md](docs/firmware-upload.md): loading a build onto the thermostat with a USB-to-RS485 adapter and the Bootloader PC tool, and the 0x3E00 flash limit.
+
+## Firmware projects
+- [TE20-Modbus/main.c](TE20-Modbus/main.c): the production firmware — stand-alone thermostat and Modbus RTU slave.
+- [TE20-Modbus/define.h](TE20-Modbus/define.h): the single include for the Modbus project.
+- [TE20-Test/main.c](TE20-Test/main.c): bench-test firmware with no Modbus — the smallest complete example of the hardware layer.
+
+## Shared library
+- [Library/TE20_hw.h](Library/TE20_hw.h): the hardware abstraction header — pins, output and input macros, display, sensor, buzzer and EEPROM helpers. Read this file rather than guessing a name.
+- [Library/TE20_hw.c](Library/TE20_hw.c): board init, 1 ms tick with callback, keys (QTouch), SHT4x read, light ADC, display printing, buzzer, interrupt-safe EEPROM.
+- [Library/IS31FL3730.h](Library/IS31FL3730.h): driver for the two LED-matrix controllers.
+- [Library/font.h](Library/font.h): 5x8 digits and 4x8 digits and capital letters.
+- [Library/Timer.h](Library/Timer.h): lightweight non-blocking software timer on millis().
+- [Library/PetitModbus/PetitModbus.h](Library/PetitModbus/PetitModbus.h): Petit Modbus RTU slave stack (by Firat Deveci, with GEVA modifications) — functions 03, 06 and 16, 30 holding registers.
+
+## Agent skill
+- [.claude/skills/te20-firmware/SKILL.md](.claude/skills/te20-firmware/SKILL.md): Claude Code skill with the non-negotiable rules for writing TE20 firmware.
+
+## Optional
+- Manufacturer: GEVA Elettronica — https://www.gevaelettronica.it (info@gevaelettronica.it)
+- Bootloader PC tool and firmware downloads: https://download.gevaelettronica.it/Hotel/
+- Companion device on the same bus: GEVA TR20 RFID reader — https://github.com/geva-elettronica/TR20

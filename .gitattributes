@@ -1,0 +1,11 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Binary files
+*.a       binary
+*.hex     binary
+*.elf     binary
+*.png     binary
+*.pdf     binary
+*.jpg     binary
+*.jpeg    binary
